@@ -83,6 +83,7 @@ describe("AddTrackerDialog join date visibility", () => {
     ["iptorrents", "IPTorrents"],
     ["yggreborn", "YggReborn"],
     ["crazyspirits", "CrazySpirits"],
+    ["torrentleech", "TorrentLeech"],
     ["gazelle with enrichment", "Orpheus"],
   ] as const
 
