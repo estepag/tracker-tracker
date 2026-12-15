@@ -67,7 +67,7 @@ Full template:
 //
 // Validator checks:
 //   - slug: lowercase letters and hyphens only
-//   - platform: "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "yggreborn" | "crazyspirits" | "hdspace" | "custom"
+//   - platform: "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "yggreborn" | "crazyspirits" | "hdspace" | "apime" | "custom"
 //   - apiPath must match platform default:
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
@@ -93,7 +93,7 @@ export const mytracker: TrackerRegistryEntry = {
   description: "TODO", // 1-2 sentence overview
 
   // ── Platform & API ──────────────────────────────────────────────────
-  platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "yggreborn" | "crazyspirits" | "hdspace" | "custom"
+  platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "yggreborn" | "crazyspirits" | "hdspace" | "apime" | "custom"
   // Platform-specific fields (uncomment for your platform):
   //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw"
   //   gazelleEnrich: true,         // gazelle only. Enables enrichment call
@@ -250,7 +250,7 @@ description: "The largest general music tracker (also has some software). Has an
 
 #### `platform`
 
-Type: `"unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "yggreborn" | "crazyspirits" | "hdspace" | "custom"`
+Type: `"unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "yggreborn" | "crazyspirits" | "hdspace" | "apime" | "custom"`
 
 Which adapter handles API requests. This tells the scheduler how to fetch stats. Pick the one that matches the tracker's software.
 
@@ -276,6 +276,7 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"yggreborn"`    | YggReborn, cookie auth + account page scraping              |
 | `"crazyspirits"` | CrazySpirits, cookie auth + profile scraping                |
 | `"hdspace"`      | HD-Space, cookie auth (with `cf_clearance`) + panel scraping |
+| `"apime"`        | RetroFlix and SpeedApp, Bearer token against /api/me        |
 | `"custom"`       | Placeholder, not implemented yet                            |
 
 #### `gazelleAuthStyle`
@@ -317,6 +318,16 @@ unit3dAuthStyle: "bearer" // Blutopia (UNIT3D v8+)
 ```
 
 Only include this field for UNIT3D trackers.
+
+#### `tokenPlaceholder`
+
+Type: `string`, trackers on a token platform only
+
+Optional. Replaces the platform's placeholder in the token field of the Add Tracker and Link Tracker dialogs and the settings sheet. Set it when the tracker's token needs more than the platform's text says, such as a separate token page or a required scope. It has no effect on cookie or login forms.
+
+```typescript
+tokenPlaceholder: "Personal API token (Settings > API tokens) with Read basic profile info" // SpeedApp
+```
 
 #### `apiPath`
 

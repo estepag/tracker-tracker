@@ -22,6 +22,7 @@ export const VALID_PLATFORM_TYPES = [
   "yggreborn",
   "crazyspirits",
   "hdspace",
+  "apime",
 ] as const
 export type PlatformType = (typeof VALID_PLATFORM_TYPES)[number]
 
@@ -48,6 +49,7 @@ export const DEFAULT_API_PATHS: Record<string, string> = {
   yggreborn: "/account/",
   crazyspirits: "/account-details.php",
   hdspace: "/index.php?page=usercp",
+  apime: "/api/me",
 }
 
 /**

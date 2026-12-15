@@ -99,6 +99,7 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
   // Same split: the passkey is the Torznab API key, stats come from the cookies.
   crazyspirits: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   hdspace: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
+  apime: [{ id: "api_key", label: "API token" }, PASSKEY_FIELD],
   // `custom` is deliberately absent. It falls through to the universal fallback,
   // which is the only honest default for a tracker we know nothing about.
 }
