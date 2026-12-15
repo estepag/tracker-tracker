@@ -27,6 +27,7 @@ import { RetrotoonAdapter } from "./adapters/retrotoon"
 import { TorrentleechAdapter } from "./adapters/torrentleech"
 import { Tr4kerAdapter } from "./adapters/tr4ker"
 import { Unit3dAdapter } from "./adapters/unit3d"
+import { V3xAdapter } from "./adapters/v3x"
 import { YggrebornAdapter } from "./adapters/yggreborn"
 import type { FetchOptions, TrackerAdapter } from "./contract"
 
@@ -50,6 +51,7 @@ const adapters: Record<string, TrackerAdapter> = {
   retrotoon: new RetrotoonAdapter(),
   torrentleech: new TorrentleechAdapter(),
   tr4ker: new Tr4kerAdapter(),
+  v3x: new V3xAdapter(),
   unit3d: new Unit3dAdapter(),
   yggreborn: new YggrebornAdapter(),
 }

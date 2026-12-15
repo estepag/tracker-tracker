@@ -297,6 +297,22 @@ export interface CrazyspiritsPlatformMeta {
   invites?: number
 }
 
+/** V3X figures that fit no TrackerStats field. Byte counts are plain numbers. */
+export interface V3xPlatformMeta {
+  /** Real download above the counted figure, which the ratio does not count */
+  freeleechDownloadedBytes?: number
+  invites?: number
+  /** Whether a site-wide freeleech is running */
+  globalFreeleech?: boolean
+  /** When it ends, as ISO 8601 */
+  globalFreeleechEndsAt?: string
+  /** Level over the whole ladder, 1 to 100, and the cumulative XP */
+  level?: number
+  xp?: number
+  /** How many times the member restarted from level 1 after level 100 */
+  prestige?: number
+}
+
 /** Union of all platform-specific metadata types */
 export type PlatformMeta =
   | GGnPlatformMeta
@@ -313,6 +329,7 @@ export type PlatformMeta =
   | AnimeBytesPlatformMeta
   | YggrebornPlatformMeta
   | CrazyspiritsPlatformMeta
+  | V3xPlatformMeta
 
 /** Maps platformType string → the corresponding PlatformMeta variant */
 export interface PlatformMetaMap {
@@ -330,6 +347,7 @@ export interface PlatformMetaMap {
   animebytes: AnimeBytesPlatformMeta
   yggreborn: YggrebornPlatformMeta
   crazyspirits: CrazyspiritsPlatformMeta
+  v3x: V3xPlatformMeta
 }
 
 /**
