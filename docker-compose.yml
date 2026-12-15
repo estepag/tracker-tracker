@@ -11,7 +11,10 @@ name: tracker-tracker
 
 services:
   tracker-tracker-app:
-    image: ghcr.io/jordanlambrecht/tracker-tracker:latest
+    # Built from this repository's source, never pulled from the upstream registry.
+    build:
+      context: .
+    image: tracker-tracker:local
     restart: unless-stopped
     container_name: tracker-tracker-app
     ports:
