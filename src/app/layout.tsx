@@ -19,7 +19,13 @@ export const metadata: Metadata = {
   title: "Tracker Tracker",
   description: "Monitor your private tracker stats",
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.png", type: "image/png", sizes: "160x160" },
+    ],
+    shortcut: "/favicon.ico",
+    // Home-screen icon on iPhone and iPad. Opaque, because iOS paints transparency black.
+    apple: { url: "/favicon-180.png", sizes: "180x180" },
   },
   ...(process.env.BASE_URL && {
     metadataBase: new URL(process.env.BASE_URL),
