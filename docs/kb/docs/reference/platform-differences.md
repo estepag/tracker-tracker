@@ -29,6 +29,7 @@ Paste your token when you add a tracker. Tracker Tracker handles authentication.
 | **CrazySpirits**          | Browser cookies plus the User-Agent they were issued to. The passkey only signs the Torznab feed, which returns no account figures. Uses HTML scraping. |
 | **DigitalCore**           | Browser cookies (`uid` and `pass`), and optionally the browser's User-Agent. Reads JSON from `/api/v1/status`. |
 | **FileList**              | Browser cookies (for example `uid` and `pass`) plus the exact User-Agent the session was issued to. FileList's passkey only covers its search API, so it gives no stats. Uses HTML scraping. |
+| **HD-Space**              | Browser cookies, which must include Cloudflare's `cf_clearance`, plus the User-Agent they were issued to. Requests have to leave from the same public IP as that browser. Uses HTML scraping. |
 | **IPTorrents**            | Browser cookies (for example `uid` and `pass`) plus the User-Agent they were issued to. Uses HTML scraping. |
 | **Luminance**             | Your username and password. Tracker Tracker logs in for you. If the account uses two-factor login, paste the `sid` session cookie and its User-Agent instead. Uses HTML scraping. |
 | **RetroToon World**       | Browser cookies (for example `PHPSESSID`) plus the User-Agent they were issued to. The `rt_` API key only uploads and the passkey only signs searches, so neither gives stats. Uses HTML scraping. |
@@ -226,6 +227,10 @@ Two calls. `/api/v1/status` gives the core stats. `/api/v1/users/<id>` adds join
 ### FileList
 
 Reads `userdetails.php`. Seed bonus is the FLCoins figure from the header. Extras include invites, reputation, and total seed size.
+
+### HD-Space
+
+Reads the user control panel, one page per poll. The class, totals, active torrents and bonus come from the header every signed-in page carries, and the join date from the panel. The site labels its totals GB and MB but counts them in 1024s, so they are read as GiB and MiB. When Cloudflare's clearance lapses or your public IP changes, the card asks for fresh cookies.
 
 ### IPTorrents
 

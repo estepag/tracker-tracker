@@ -35,6 +35,7 @@ export * from "./generationfree"
 export * from "./greatposterwall"
 export * from "./hawkeuno"
 export * from "./hdbits"
+export * from "./hdspace"
 export * from "./hdtorrents"
 export * from "./infinityhd"
 export * from "./iptorrents"
@@ -107,6 +108,7 @@ import { generationfree } from "./generationfree"
 import { greatposterwall } from "./greatposterwall"
 import { hawkeuno } from "./hawkeuno"
 import { hdbits } from "./hdbits"
+import { hdspace } from "./hdspace"
 import { hdtorrents } from "./hdtorrents"
 import { infinityhd } from "./infinityhd"
 import { iptorrents } from "./iptorrents"
@@ -180,6 +182,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   greatposterwall,
   hawkeuno,
   hdbits,
+  hdspace,
   hdtorrents,
   infinityhd,
   iptorrents,
