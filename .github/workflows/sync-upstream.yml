@@ -1,0 +1,147 @@
+# .github/workflows/sync-upstream.yml
+#
+# Keeps this repository in step with the original project.
+#   1. Fast-forwards `main` to upstream's `main` (main stays a 1:1 mirror).
+#   2. Merges `main` into `custom-main`, the branch that carries every custom
+#      change.
+#   3. On a merge conflict, leaves `custom-main` untouched and opens or updates
+#      an issue labeled `upstream-sync-conflict`.
+#
+# Scheduled runs only fire from the repository's default branch, so
+# `custom-main` must be the default branch.
+#
+# Optional secret SYNC_TOKEN: a personal access token with `contents: write`
+# and `workflows: write`. Without it the built-in token is used, and GitHub
+# rejects any push that carries an upstream change under .github/workflows/.
+
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours, off the hour to avoid the busy slot
+  workflow_dispatch:
+  repository_dispatch:
+    types: [upstream-update]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: jordanlambrecht/tracker-tracker
+  UPSTREAM_BRANCH: main
+  MIRROR_BRANCH: main
+  CUSTOM_BRANCH: custom-main
+  CONFLICT_LABEL: upstream-sync-conflict
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout custom branch with full history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CUSTOM_BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch --no-tags upstream "+refs/heads/${UPSTREAM_BRANCH}:refs/remotes/upstream/${UPSTREAM_BRANCH}"
+          # Upstream tags are kept apart from local ones so a moved tag cannot fail the fetch.
+          git fetch --no-tags upstream "+refs/tags/*:refs/upstream-tags/*"
+          git fetch --no-tags origin "+refs/heads/${MIRROR_BRANCH}:refs/remotes/origin/${MIRROR_BRANCH}"
+          echo "UPSTREAM_SHA=$(git rev-parse "upstream/${UPSTREAM_BRANCH}")" >> "$GITHUB_ENV"
+
+      - name: Fast-forward the mirror branch
+        run: |
+          mirror="origin/${MIRROR_BRANCH}"
+          upstream="upstream/${UPSTREAM_BRANCH}"
+          if [ "$(git rev-parse "$mirror")" = "$(git rev-parse "$upstream")" ]; then
+            echo "${MIRROR_BRANCH} already matches upstream."
+          elif git merge-base --is-ancestor "$mirror" "$upstream"; then
+            git push origin "${UPSTREAM_SHA}:refs/heads/${MIRROR_BRANCH}"
+            git fetch --no-tags origin "+refs/heads/${MIRROR_BRANCH}:refs/remotes/origin/${MIRROR_BRANCH}"
+            echo "Fast-forwarded ${MIRROR_BRANCH} to ${UPSTREAM_SHA}."
+          else
+            echo "::error::${MIRROR_BRANCH} has commits that upstream does not have, so it cannot be fast-forwarded. Remove them to restore the mirror."
+            exit 1
+          fi
+          # New upstream tags only; an existing tag is never overwritten.
+          git push origin "refs/upstream-tags/*:refs/tags/*" || echo "::warning::Some upstream tags were not pushed."
+
+      - name: Merge the mirror into the custom branch
+        id: merge
+        run: |
+          mirror="origin/${MIRROR_BRANCH}"
+          if git merge-base --is-ancestor "$mirror" HEAD; then
+            echo "${CUSTOM_BRANCH} already contains ${MIRROR_BRANCH}. Nothing to merge."
+            echo "result=up-to-date" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git merge --no-edit "$mirror"; then
+            git push origin "HEAD:refs/heads/${CUSTOM_BRANCH}"
+            echo "result=merged" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > "$RUNNER_TEMP/conflicts.txt"
+            git merge --abort
+            echo "result=conflict" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the conflict issue
+        if: steps.merge.outputs.result == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create "$CONFLICT_LABEL" --color D93F0B \
+            --description "Upstream could not be merged into ${CUSTOM_BRANCH}" 2>/dev/null || true
+          {
+            echo "Merging \`${MIRROR_BRANCH}\` into \`${CUSTOM_BRANCH}\` hit conflicts. \`${CUSTOM_BRANCH}\` was left untouched."
+            echo
+            echo "- Upstream commit: \`${UPSTREAM_SHA}\` (https://github.com/${UPSTREAM_REPO}/commit/${UPSTREAM_SHA})"
+            echo "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo "Conflicting files:"
+            echo
+            sed 's/^/- `/; s/$/`/' "$RUNNER_TEMP/conflicts.txt"
+            echo
+            echo "To resolve:"
+            echo
+            echo '```bash'
+            echo "git fetch origin"
+            echo "git checkout ${CUSTOM_BRANCH} && git pull"
+            echo "git merge origin/${MIRROR_BRANCH}"
+            echo "# fix the files above, then:"
+            echo "git add -A && git commit --no-edit && git push"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          existing=$(gh issue list --state open --label "$CONFLICT_LABEL" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file "$RUNNER_TEMP/body.md"
+            gh issue comment "$existing" --body "Still conflicting at upstream \`${UPSTREAM_SHA}\`. The issue description lists the current files."
+          else
+            gh issue create --title "Upstream sync conflict on ${CUSTOM_BRANCH}" \
+              --label "$CONFLICT_LABEL" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Close a stale conflict issue
+        if: steps.merge.outputs.result != 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --state open --label "$CONFLICT_LABEL" --json number --jq '.[].number' 2>/dev/null |
+            while read -r n; do
+              gh issue close "$n" --comment "Resolved: \`${CUSTOM_BRANCH}\` now contains \`${MIRROR_BRANCH}\`."
+            done
