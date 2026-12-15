@@ -141,7 +141,7 @@ export function RankStacks({ trackers, expanded, onToggleExpanded }: RankStacksP
     const entry = registryEntryFor(tracker)
     const ladder = buildRankLadder(
       entry?.userClasses ?? [],
-      tracker.latestStats?.group,
+      tracker.latestStats?.group ?? tracker.overview?.group,
       entry?.classLevel
     )
     return ladder ? [{ tracker, ladder }] : []

@@ -100,6 +100,7 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
   crazyspirits: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   hdspace: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   apime: [{ id: "api_key", label: "API token" }, PASSKEY_FIELD],
+  rutracker: [{ id: "username", label: "Username", secret: false }, PASSKEY_FIELD],
   // `custom` is deliberately absent. It falls through to the universal fallback,
   // which is the only honest default for a tracker we know nothing about.
 }

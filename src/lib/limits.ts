@@ -205,6 +205,10 @@ export const FLARESOLVERR_TIMEOUT_DEFAULT_MS = 60_000
 export const FLARESOLVERR_TIMEOUT_MIN_MS = 10_000
 export const FLARESOLVERR_TIMEOUT_MAX_MS = 180_000
 
+/** A captcha's answer as the user types it, and the largest image fetched for one. */
+export const CAPTCHA_ANSWER_MAX = 32
+export const CAPTCHA_IMAGE_MAX_BYTES = 100 * 1024
+
 /**
  * Upper bound on one scheduled poll cycle. Every adapter call is bounded by
  * ADAPTER_FETCH_TIMEOUT_MS and a tracker makes at most a handful of calls, so

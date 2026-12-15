@@ -24,8 +24,12 @@ export const VALID_PLATFORM_TYPES = [
   "hdspace",
   "apime",
   "v3x",
+  "rutracker",
 ] as const
 export type PlatformType = (typeof VALID_PLATFORM_TYPES)[number]
+
+/** Platforms whose login can require a captcha, which the user enters on the tracker page. */
+export const CAPTCHA_PLATFORMS: ReadonlySet<string> = new Set(["rutracker"])
 
 export const MAM_BONUS_CAP = 99999
 
@@ -52,6 +56,7 @@ export const DEFAULT_API_PATHS: Record<string, string> = {
   hdspace: "/index.php?page=usercp",
   apime: "/api/me",
   v3x: "/api/me",
+  rutracker: "/forum/index.php",
 }
 
 /**
